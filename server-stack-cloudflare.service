@@ -1,0 +1,23 @@
+[Unit]
+Description=SOSSS Cloudflare Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/server-stack/cloudflare
+User=root
+Group=root
+
+ExecStartPre=/opt/server-stack/cloudflare/light-build.sh
+
+ExecStart=/opt/server-stack/cloudflare/start.sh
+
+ExecStop=/opt/server-stack/cloudflare/stop.sh
+
+Restart=always
+RestartSec=5
+
+Type=simple
+
+[Install]
+WantedBy=multi-user.target

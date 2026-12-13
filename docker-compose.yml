@@ -1,0 +1,56 @@
+services:
+  cloudflared:
+    container_name: server-stack-cloudflare-cloudflared
+    build:
+      context: ./cloudflared/
+      dockerfile: Dockerfile
+    env_file:
+      - ./cloudflared/secrets.env
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    networks:
+      router_network:
+        ipv4_address: 10.100.100.100
+    dns:
+      - 10.100.100.111
+  tor:
+    container_name: server-stack-cloudflare-tor
+    build:
+      context: ./tor/
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    networks:
+      router_network:
+        ipv4_address: 10.100.100.111
+    volumes:
+      - tor_data:/var/lib/tor
+  redsocks:
+    container_name: server-stack-cloudflare-redsocks
+    build:
+      context: ./redsocks/
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    networks:
+      router_network:
+        ipv4_address: 10.100.100.200
+    dns:
+      - 10.100.100.111
+
+networks:
+  router_network:
+    name: server_stack_router_network
+    external: true
+
+volumes:
+  tor_data:
+    name: server_stack_cloudflare_tor_data
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./tor/persistence/var/lib/tor

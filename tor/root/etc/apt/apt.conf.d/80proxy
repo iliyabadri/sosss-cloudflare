@@ -1,0 +1,2 @@
+Acquire::http::Proxy "socks5h://10.100.100.1:9050";
+Acquire::https::Proxy "socks5h://10.100.100.1:9050";
